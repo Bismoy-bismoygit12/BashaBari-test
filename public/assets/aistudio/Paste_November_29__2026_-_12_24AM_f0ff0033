@@ -1,0 +1,233 @@
+GOOGLE AI STUDIO BUILD PROMPT
+Residential rent management platform for Bangladesh
+
+Work directly in this Google AI Studio Build project. Create and edit the application files, connect the screens to the Express API, and run the checks available in this environment. If this is a new project, initialize the required workspace. If a starter app already exists, inspect its entry point and preserve compatible work.
+
+Build environment and preview
+- Use the Next.js web app as the browser preview entry point. Make /api/v1 reachable from that preview through a same-origin proxy to Express when needed. Read ports and service URLs from environment configuration. Keep the same application code runnable after export.
+- Configure MySQL through a server-only DATABASE_URL. Supply Prisma migrations, development seeds and a reproducible local MySQL setup. If this environment cannot reach MySQL, show a clear setup state in the preview, finish the source and provide exact local verification commands. Keep MySQL as the system of record.
+- Implement the Expo app in its own workspace with a configurable API base URL for physical devices and emulators. Include commands to launch Android and iOS and report separately which device flows were exercised.
+- Read provider keys exclusively from server-side secrets. Use sandbox credentials or an explicitly labeled development simulator for demos. Keep all real payment and messaging integrations disabled until configured and approved.
+- Build the product described below. Gemini API integration is outside the requested feature set. Keep the generated project usable without an AI API key.
+- At the end of each phase, leave the workspace runnable, update the implementation checklist and proceed to the next phase. If a generation limit interrupts work, record the last verified step and the next unfinished task so a continuation can resume without regenerating completed files.
+
+Work in the current project as the engineer responsible for shipping and verifying the product below. Deliver working vertical slices across the database, Express API and applicable clients. Optimize two things independently: the time to deliver a verified feature and the amount of work the running application performs as records accumulate.
+
+Execution contract
+
+1. Inspect the repository tree, package scripts, schema, migrations, API, screens and existing tests once. Run the smallest relevant baseline checks. Identify what works, what is partial and what is absent. Preserve working flows, data and migration history.
+2. Use the SRS (FR-01–37, NFR-01–06 and AT-01–06) for product behavior and this prompt for stack, CMS, navigation and engineering constraints. If the PDF is unavailable, proceed from this brief and label the formal SRS cross-check pending. For genuine conflicts involving money or access, isolate the unresolved behavior behind a disabled setting and continue independent work.
+3. Make one compact implementation checklist mapping requirement groups to schema, API, web/mobile surface and verification. Reuse it across phases. Build a complete homeowner-to-tenant journey early: invite → verified tenancy → invoice → confirmed payment → receipt and dashboard. Exercise it with seeded accounts before expanding the feature set.
+4. Keep a modular Express application and a separately runnable worker sharing the same domain services. Prefer the existing package manager, components, validation and test tools. Start with MySQL-backed durable jobs if no queue exists. Introduce new infrastructure only for a measured bottleneck or concrete delivery requirement. Define API contracts once and share them with both clients.
+5. For each slice, implement the migration and backend invariant first, then the API and screens, then a targeted verification. Run affected checks during development and the complete suite at integration points. Continue automatically through all phases. Report blockers with their exact dependency. Never represent an unverified integration or unrun test as working.
+
+Act as a senior full-stack engineer. Build a residential rent management platform for Bangladesh. Homeowners are the primary users. Tenants use a dedicated portal to view invoices, pay rent, respond to reminders, and manage tenancy requests.
+
+When available, use Residential_Rent_Management_SRS.pdf as the functional baseline. Implement all agreed requirements, including the fixed all-inclusive service charge, Promise-to-Pay, actions from reminders, and failed Auto-Pay recovery. This prompt adds technology, login, administration, and CMS requirements. Where the SRS leaves a provider capability or business policy open, make that dependency explicit and keep the implementation configurable.
+
+1. Technology and Project Structure
+
+Use TypeScript across the application.
+
+- Web frontend: Next.js with the App Router and React.
+- Mobile frontend: React Native with Expo for Android and iOS.
+- Backend: Node.js with Express.js. Express owns the API, authentication, authorization, business logic, and integrations.
+- Database: MySQL. Use Prisma with MySQL migrations and development seed data.
+- Suggested monorepo structure:
+  - apps/web: Next.js public site, homeowner portal, tenant portal, and admin panel.
+  - apps/mobile: React Native homeowner and tenant experiences.
+  - apps/api: Express.js API and background job runner.
+  - packages/shared: Shared request schemas, response types, and domain constants.
+- Both frontends shall use the same Express API under /api/v1. Keep payment, permission, invoice, and reminder rules on the backend.
+- If an existing repository is present, inspect its structure and working features first. Reuse compatible code and migrations.
+
+Use BDT and Asia/Dhaka for billing. Store monetary values as exact decimals or integer minor units. Use English and Bangla notification templates.
+
+2. Login and Role-Based Routing
+
+Design /login with exactly two visible options:
+
+1. Log in as Homeowner
+2. Log in as Tenant
+
+Each option opens the relevant login form. On success, direct homeowners to /homeowner/dashboard and tenants to /tenant/dashboard. The mobile app shall offer the same two choices and equivalent role-based navigation.
+
+The choice on the login screen only selects the intended sign-in flow. The API must verify the account's actual role and permissions. If a user selects the wrong role, show a helpful message and let them switch. Never assign a role based on a client request.
+
+- Homeowners can register and then add their property and first unit.
+- Tenant onboarding starts from a homeowner-issued invitation. Require contact verification before creating the tenancy link.
+- Provide account recovery, logout, and session expiry.
+- Use secure HttpOnly cookies for browser sessions and platform secure storage for mobile session credentials. Protect cookie-authenticated mutations against CSRF.
+- Place admin sign-in at /admin/login. Provision administrators through a restricted process and protect every admin page and API endpoint with server-side authorization. Keep admin sign-in separate from the public login choices.
+
+3. Web Routes and Mobile Scope
+
+Use this routing structure as a starting point:
+
+- /login and /invite/[token]
+- /homeowner/dashboard, /homeowner/properties, /homeowner/tenants
+- /homeowner/invoices, /homeowner/payments, /homeowner/payment-plans
+- /homeowner/maintenance, /homeowner/agreements, /homeowner/reports
+- /tenant/dashboard, /tenant/invoices, /tenant/payments
+- /tenant/payment-plans, /tenant/notifications, /tenant/maintenance
+- /tenant/agreement and /tenant/settings
+- /reminder/[token] for SMS and WhatsApp actions
+- /admin and its nested admin routes, within the same Next.js application
+
+Build the React Native app for both homeowner and tenant roles using the shared backend. Include dashboard, invoices, payment history, payment and Promise-to-Pay actions, notifications, maintenance, and agreement access. Open payment provider checkout through its approved mobile flow and recheck payment status with the API on return. Admin access is web-only through /admin.
+
+4. Admin Panel and Dynamic CMS
+
+Build /admin as a protected platform administration panel with its own navigation and layout.
+
+Admin dashboard
+
+Show total homeowners and tenants, account status counts, active tenancies, and operational payment or notification failures. Provide filters and links to the relevant screens.
+
+User management
+
+- Build /admin/users with All Users, Homeowners, and Tenants filters.
+- Support search by name, email, phone, and relevant identifiers. Add role and account-status filters, pagination, and sorting.
+- Homeowner details shall show account status, properties, units, and associated tenancies.
+- Tenant details shall show account status, linked homeowner, HomeID, and current or past tenancy status as authorized.
+- Allow authorized admins to suspend and reactivate accounts. Require a reason, record the actor and timestamp, and revoke active sessions on suspension.
+- Keep account status separate from tenancy status and financial history. Account suspension must preserve records and handle any associated billing or payment actions according to an explicit policy.
+- Mask sensitive fields in lists. Limit access to private documents and payment data by permission. Never display passwords, OTPs, wallet PINs, or provider secrets.
+
+Dynamic CMS
+
+Build /admin/cms as a database-backed content manager. Authorized admins shall be able to update public content without a code change or deployment.
+
+- Manage public pages, homepage sections, FAQs, navigation, footer links, contact details, and public announcements.
+- Provide structured fields for title, slug, body or content blocks, image, image alt text, language, display order, and visibility. Support an SEO title and description for public pages.
+- Support draft, preview, publish, and unpublish. Save a separate draft when editing published content so the public site continues to serve the last published version.
+- Store revision history and identify who made or published each change. Protect preview URLs and sanitize rich-text content.
+- Revalidate affected Next.js pages on publication so updates appear on the public site.
+- Allow authorized admins to manage platform notification templates for email, SMS, and WhatsApp, with English and Bangla variants. Validate allowed placeholders and keep homeowner choices about reminder timing and channels in the homeowner portal.
+- Record user-management actions and CMS publication actions in the admin audit log.
+
+5. Properties, HomeID, and Homeowner Workflow
+
+- Let homeowners manage properties, rentable units, and current or former tenants.
+- Assign each rentable unit one permanent, globally unique HomeID. Give each tenant a distinct tenancy record and a separate, expiring, single-use invitation. HomeID identifies the unit. The invitation and contact verification establish access.
+- When a tenant moves out and another tenant moves in, retain the same HomeID and isolate their records.
+- Provide Excel import for existing tenants, monthly rent, fixed service charge, and opening arrears. Show a preview with row-level validation and duplicate handling before committing.
+- Build the homeowner dashboard around expected rent, confirmed collections, outstanding balances, last reminder, and Promise-to-Pay status. Allow filtering by property, unit, and month. Let the homeowner send a reminder from the overdue list.
+- Provide a monthly collection report showing invoiced amounts, collections, opening arrears, outstanding balances, and payment methods. Distinguish the invoice month from the payment date.
+
+6. Billing, Service Charges, and Reminders
+
+- Generate one monthly invoice per billable tenancy and billing period. Enforce uniqueness in MySQL so that a repeated or concurrent job cannot create duplicate invoices.
+- Display Rent and Service Charge as separate invoice lines. Each tenant has one fixed monthly service charge covering gas, water, electricity, and Wi-Fi. Preserve the rent and charge amounts used on previously issued invoices.
+- Track unpaid, partially paid, overdue, and paid invoices. Show opening arrears separately without counting them twice.
+- Allow both parties to download invoice and receipt PDFs within their permissions.
+- Support configurable late-fee rules and grace periods. Leave the fee disabled until an applicable policy is configured. Show any applied fee as a separate line.
+- Support homeowner-triggered and scheduled email, SMS, and WhatsApp reminders. Log each send attempt and delivery status when available.
+- Seed this example schedule: invoice on day 1, pre-due reminder on day 5, due-date reminder on day 10, first overdue reminder on day 12, and repeated overdue reminders according to configuration.
+- Before sending, check the latest balance and approved plan. Stop reminders when the invoice is fully paid and update future reminders after partial payment.
+
+7. Payments and Auto-Pay
+
+- Prioritize bKash and Nagad as the Bangladesh online payment providers. Use provider adapters for checkout, verified payment status, and recurring features where supported.
+- Build bKash recurring payment support around the provider-approved consent, amount, schedule, cancellation, and retry capabilities. Enable Nagad recurring Auto-Pay only after the merchant integration confirms it. Support Nagad manual checkout once onboarding is complete.
+- Keep Rocket, cards, and bank accounts as additional payment targets where approved integrations support them.
+- Support cash, bank transfer, and external mobile-wallet payments recorded by the homeowner. Allow tenants to submit a transaction reference or proof. Apply it to the balance only after homeowner confirmation.
+- Verify online transactions server-side before posting them. Validate the provider reference, invoice, currency, and amount. Handle callbacks and retries idempotently through a transaction and unique payment references.
+- On confirmed payment, update invoice balance and history, issue a PDF receipt, notify the homeowner, and send the receipt to the tenant.
+- Show Auto-Pay consent status, authorized amount, schedule, and next attempt. Require renewed authorization where the provider requires it after a rent or service-charge change.
+- If Auto-Pay fails, notify the tenant in their chosen language and show the next retry time when available. Once the provider confirms the retry is exhausted, cancelled, or inactive, offer manual checkout, including Nagad where enabled, or Promise-to-Pay from the same invoice.
+- If an attempt or provider-managed retry can still debit the tenant, prevent a conflicting payment attempt for the same balance. Flag late or conflicting confirmations for reconciliation.
+- Use sandbox or explicitly labelled simulated integrations until merchant credentials, recurring capabilities, payout routing, and retry behavior are verified. Production mode must never simulate successful payments or message delivery.
+
+8. Promise-to-Pay and Reminder Actions
+
+- Let tenants propose one payment date and amount or a schedule of installments against an outstanding balance.
+- Let homeowners approve, decline, or request a revision. Record the decision history and notify the tenant.
+- After approval, use agreed installment dates for follow-up on the covered balance. Track confirmed payments, flag missed installments, and resume follow-up according to the configured policy.
+- A Promise-to-Pay records an agreed schedule. A scheduled automatic debit requires separate, eligible provider authorization.
+- Add a short-lived link to SMS and WhatsApp reminders. Verify the tenant's phone before showing invoice details. Restrict the link to the intended tenant and invoice.
+- After verification, display the current balance and offer Pay Now, Propose a Payment Date, and Report a Payment Problem. Route reported issues to the homeowner with the linked invoice.
+- If payment has already cleared the balance, show Paid and provide receipt access after verification.
+
+9. Tenant Portal, Maintenance, and Agreements
+
+- Tenant dashboard: monthly rent, fixed service charge, next due date, pending invoices, payment history, agreement, notifications, and maintenance.
+- Maintenance: tenants can submit categorized requests with descriptions and optional photos. Homeowners can respond and update Open, In Progress, and Resolved states. Show updates to the tenant.
+- Agreements: allow homeowners to create or upload a digital agreement. Preserve versions. Let both parties view or download the PDF. Track deposit, move-in and move-out dates, expiry, renewal requests, and scheduled rent increases. Send applicable notices.
+- Settlement: produce a final move-out statement itemizing deposit, unpaid rent, service charges, and approved adjustments. Count standard utilities once through the fixed service charge. Show the final amount due or refundable.
+- Closing a tenancy shall end future billing for that tenancy, safely terminate related recurring collection arrangements, and preserve access to historical records according to policy.
+- Keep digital signatures as a future integration.
+
+10. Security, Design, and Verification
+
+- Check tenant, homeowner, and admin permissions on the server for every protected action. Add tests proving that users cannot access another tenancy or property by changing an ID, HomeID, or attachment URL.
+- Protect invoices, agreements, proof uploads, and maintenance photos with authorized download routes or short-lived signed URLs. Rate-limit sign-in, verification, and reminder-link attempts.
+- Audit sensitive actions including payment approval, amount adjustment, plan decision, account suspension, CMS publication, and settlement finalization.
+- Build a responsive homeowner-first interface. Put outstanding balances and the next action on the main dashboard. Keep tenant payment, invoice history, and maintenance flows easy to use on a phone.
+- Test repeated monthly jobs, duplicate callbacks, partial payments, tenant turnover, expired links, competing payment attempts, failed Auto-Pay retry, Promise-to-Pay reminders, role isolation, and CMS draft-to-publish behavior.
+- Use sample data for a homeowner with several units and tenants in paid, partial, overdue, and active payment-plan states.
+
+11. Implementation and Handoff
+
+Start by inspecting the repository and mapping the SRS to screens, API endpoints, and database entities. Then implement in this order:
+
+1. Monorepo, MySQL schema, authentication, role checks, and seed data.
+2. HomeID invitations, portals, billing, payments ledger, receipts, and reports.
+3. Reminders, Promise-to-Pay, provider adapters, and Auto-Pay recovery.
+4. Maintenance, agreements, and move-out settlement.
+5. /admin, user management, public site CMS, and React Native screens.
+6. End-to-end verification, setup documentation, and provider configuration.
+
+Continue from planning into implementation. Connect screens to real API endpoints and MySQL records. Supply migrations, seed commands, .env.example, local run commands, and instructions for creating a development admin account. Run the available builds, type checks, and tests. In the final handoff, report what runs locally, how to open /admin, how to test both login roles, and exactly which live integrations still require merchant approval, credentials, or a client policy decision.
+
+Runtime design and performance acceptance
+
+Choose access paths around actual screens and jobs. Define N as the total rows in the relevant table, K as the requested page size, M as matching records and B as the worker batch size. Document assumptions behind complexity estimates. Network time, disk reads, locks, joins and data skew must also be measured.
+
+
+View a tenant's invoice or payment history
+Implementation: Authorize in the query. Use stable cursor pagination ordered by date and unique ID, with a matching composite index such as invoices(tenancy_id, issued_at, id). Start with 25 items and cap interactive pages at 100. Return only visible fields.
+Verify: First and deep pages should seek into the index and read roughly K results for a selective supported filter, with expected index work near O(log N + K). Verify tied dates and no duplicates on a static dataset.
+
+Open the homeowner dashboard
+Implementation: Scope queries by homeowner, property and billing month. Aggregate invoice lines and payment allocations at their own grain before joining. Fetch the overdue list separately as a page. Read the latest reminder and active plan in bulk or from transactionally maintained fields.
+Verify: Query count stays bounded as the page grows. Test an invoice with multiple lines and multiple payments for inflated totals. If scanning the selected owner's M monthly rows exceeds budget, add a rebuildable monthly summary keyed by owner/property/month and reconcile it with the ledger.
+
+Generate invoices and dispatch reminders
+Implementation: Store the next due time. Page or claim due rows with an index aligned to state, due time and ID. Use bounded batches, leases with expiry, unique occurrence keys and crash recovery. Keep provider I/O outside database transactions. Recheck eligibility and current balance before dispatch.
+Verify: With 100 due reminders and many thousands scheduled in the future, inspected rows should track due work under the tested plan. Show two-worker and restart behavior. Monthly invoicing still requires at least one write per billable tenancy.
+
+Post payment and return a receipt
+Implementation: Keep immutable confirmed ledger entries and allocations. Serialize concurrent writes to the same invoice, enforce unique provider-scoped transaction IDs, and commit balance, ledger and durable follow-up events together. Use atomic attempt reservation before calling checkout. Resolve unknown outcomes with the provider before permitting another debit.
+Verify: Replay identical events, reorder success and failure notifications, and race offline confirmation against a callback. Verify a single posting per verified payment, one logical receipt, correct remaining balance, and a reconciliation record for real excess funds.
+
+Search admin users
+Implementation: Normalize email, Bangladesh phone and identifiers on write. Use indexed equality for exact lookups, and a documented indexed prefix or full-text strategy for names. Whitelist sort/filter combinations, scope sensitive results by permission, and use stable pagination.
+Verify: Run plans for exact lookup and common and rare names. Measure broad matches separately. Avoid fetching every matching user just to display a page.
+
+Import Excel and generate reports
+Implementation: Validate a file in bounded chunks. Normalize and deduplicate keys using a map/set within each chunk and a staging uniqueness constraint across chunks. Fetch existing keys in batches. Retain row numbers and commit confirmed valid rows idempotently. Aggregate reports on the server. Stream or queue large exports with an authorized status/download endpoint.
+Verify: Doubling file size should cause roughly linear parsing work. Show peak memory, row counts and repeat-import behavior. An export of M rows inherently takes at least O(M) output work.
+
+Open web/mobile screens and public CMS pages
+Implementation: Use one shared typed client and bounded summary endpoints. Load independent requests concurrently, cancel obsolete searches, virtualize long React Native lists, and lazy-load heavy admin editors. Cache published CMS content by slug and language and invalidate affected pages/navigation on publish or unpublish. Keep private balances, reminders and previews out of shared public caches.
+Verify: Check loading, empty, error and stale-response behavior. A published edit is visible after invalidation. A draft stays private. After a payment, both clients refresh the authoritative balance.
+
+Index discipline. Use unique indexes on HomeID, invite-token digest, (tenancy_id, billing_period) and provider-scoped external references. Choose additional composite indexes from actual WHERE, JOIN and ORDER BY clauses. Keep ownership predicates in queries even with opaque cursors. Use half-open date ranges with precomputed Dhaka boundaries. Review equivalent and unused indexes before adding more because every index costs writes and space. Fetch child collections using a bounded join or a bulk query by parent IDs. Avoid per-row queries, unbounded ORM includes, deep OFFSET pagination and loops that scan an entire collection for every row.
+
+Worker reliability. Persist logical job IDs and independent attempt records. Use finite retries with backoff for retryable work, a failed-job view, and safe replay. Use a stable idempotency key for downstream services that accept one. Where delivery acknowledgement is ambiguous and the provider lacks deduplication, preserve an unknown state and reconcile before resending. Keep approved financial state committed even if a PDF renderer or message provider is unavailable. Show receipt generation as pending and retry the same receipt. Never hold a database lock while waiting on external services.
+
+Measurement gate. Create a repeatable opt-in performance seed separate from quick-start data. Suggested scale: 1,000 tenancies × 12 invoice periods, then 10,000 × 12, with partial payments, a large owner, tied timestamps, mostly future jobs and mixed statuses. Use synthetic data only. Exercise first/deep invoice pages, homeowner dashboard, admin search, due-job claims and callback posting. Run the same workload and concurrency at both scales, declare hardware, MySQL version, warm-up and whether caches are warm. Record p50/p95 API duration, SQL statements per request, rows examined where available, payload size and worker throughput. Use EXPLAIN on representative queries and actual execution plans on safe test reads where supported. Include the actual index used and any broad scan or sort. Initial engineering targets: at 20 concurrent readers, p95 below 500 ms for dashboard/history reads on the recorded reference machine, and no extra SQL round trips per returned row. Exclude external provider latency from internal timings and report it separately when available. These are provisional budgets for diagnosis. Report actual results and unresolved misses; agree production targets with the client. If no runnable MySQL is available, provide the benchmark command and mark timings unmeasured.
+
+Additional SRS acceptance details
+
+- Support invitation revocation/reissue and verified account contacts. Include keyboard navigation, accessible form errors and status text. Store instants consistently and derive billing months in Asia/Dhaka. Keep private file access scoped to tenancy, including historical access after turnover.
+- Capture move-in deposits, advances and opening arrears separately. Expose deposit details to the tenant. Version agreement terms with effective dates, notify expiry and scheduled increases, and record the homeowner's response to renewal. Supply the finalized move-out statement as a PDF. Include plumbing/water lines, bathroom fixtures, electricity, air conditioning, door locks and other maintenance categories.
+- Treat outstanding/paid amounts and overdue dates as separate dimensions so an invoice can show partial payment and overdue status together. Invoice PDFs include payments applied and current balance. Reject a new plan or checkout for a cleared invoice. An expired reminder link offers a safe path to sign in or request a fresh link. Track covered and uncovered balances separately. A revised plan takes effect only after approval. Close the plan when its agreed balance is paid.
+- Keep payout routing, fees, partial-payment allocation, proration, missed-installment handling, suspension effects, retention and service objectives explicit. Use development-only examples where necessary. Model gateway capability by merchant and environment. Keep user-facing availability consistent on web and mobile. Use encrypted transport, protect stored tokens, redact secrets from logs and audit consent changes, corrections and offline approvals. Document backup, restore, worker replay and monitoring for failed billing, stuck payments and message delivery.
+
+Final acceptance walkthrough
+
+Run AT-01 through AT-06 from the SRS plus admin, mobile and performance checks. Include a concrete BDT 15,000 invoice with a BDT 5,000 confirmed installment and BDT 10,000 remaining. Demonstrate that a repeated callback leaves the same balance, an unconfirmed proof changes nothing, and a later clearing payment suppresses reminders. Reconcile the ledger, invoice, receipt and owner report across two different billing/payment months. Verify the old and new tenants of one HomeID cannot see each other's documents. Verify admin suspension revokes active sessions, a CMS draft stays private, publish updates the correct language, and an authorized mobile user sees the same invoice state as on web.
+
+End with a compact handoff covering runnable commands, environment keys by purpose, migration/seed steps, login routes and test identities, checks actually run, benchmark results, remaining provider approvals and client policy decisions. Start implementation now.

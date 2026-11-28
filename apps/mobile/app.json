@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "Bashabari",
+    "slug": "bashabari-rent",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "bashabari",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "bd.bashabari.app"
+    },
+    "android": {
+      "package": "bd.bashabari.app"
+    },
+    "plugins": ["expo-secure-store", "expo-web-browser"]
+  }
+}

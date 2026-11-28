@@ -1,0 +1,26 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: bashabari-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_dev_password
+      MYSQL_DATABASE: bashabari
+      MYSQL_USER: bashabari
+      MYSQL_PASSWORD: bashabari_dev_pass
+    ports:
+      - "3306:3306"
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+06:00
+    volumes:
+      - bashabari_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ubashabari", "-pbashabari_dev_pass"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  bashabari_mysql_data:

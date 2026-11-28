@@ -1,0 +1,6 @@
+{
+  "name": "Bashabari — Residential Rent Management Platform",
+  "description": "Residential rent management platform for Bangladesh with homeowner, tenant, and admin portals, BDT billing, bKash/Nagad adapters, Promise-to-Pay, and dynamic CMS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
